@@ -238,13 +238,19 @@ export async function POST(req: NextRequest) {
 
     const resend = new Resend(process.env.RESEND_API_KEY);
 
-    await resend.emails.send({
+    const { error } = await resend.emails.send({
       from: 'שאלון קליטה <onboarding@resend.dev>',
       to: process.env.DIETITIAN_EMAIL!,
       subject: `שאלון קליטה חדש — ${data.personalDetails.firstName || ''} ${data.personalDetails.lastName || ''}`,
       html: buildEmailHTML(data),
       attachments,
     });
+
+    // Resend לא זורק שגיאה אלא מחזיר אותה. בלי הבדיקה המלווה רואה "נשלח" גם כשהמייל לא יצא
+    if (error) {
+      console.error('Resend error:', error.name, error.message);
+      return NextResponse.json({ success: false, error: 'שגיאה בשליחה' }, { status: 502 });
+    }
 
     return NextResponse.json({ success: true });
   } catch (error) {

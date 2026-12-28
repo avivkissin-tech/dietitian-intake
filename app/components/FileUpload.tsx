@@ -23,34 +23,35 @@ export default function FileUpload({ files, onFilesChange }: Props) {
   const [dragging, setDragging] = useState(false);
   const [errors, setErrors] = useState<string[]>([]);
 
-  const processFiles = useCallback((fileList: FileList | File[]) => {
-  const newErrors: string[] = [];
-  const fileArray = Array.from(fileList);
+  const processFiles = useCallback(async (fileList: FileList | File[]) => {
+    const newErrors: string[] = [];
+    const accepted = Array.from(fileList).filter((file) => {
+      if (!Object.keys(ACCEPTED_TYPES).includes(file.type)) {
+        newErrors.push(`${file.name}: סוג קובץ לא נתמך`);
+        return false;
+      }
+      if (file.size > MAX_FILE_SIZE) {
+        newErrors.push(`${file.name}: קובץ גדול מדי (מקסימום 10MB)`);
+        return false;
+      }
+      return true;
+    });
 
-  fileArray.forEach((file) => {
-    if (!Object.keys(ACCEPTED_TYPES).includes(file.type)) {
-      newErrors.push(`${file.name}: סוג קובץ לא נתמך`);
-      return;
-    }
-    if (file.size > MAX_FILE_SIZE) {
-      newErrors.push(`${file.name}: קובץ גדול מדי (מקסימום 10MB)`);
-      return;
-    }
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      const dataUrl = e.target?.result as string;
-      onFilesChange([...files, {
-        name: file.name,
-        size: file.size,
-        type: file.type,
-        dataUrl,
-      }]);
-    };
-    reader.readAsDataURL(file);
-  });
+    // קוראים את כל הקבצים ומעדכנים פעם אחת, אחרת בבחירה של כמה קבצים נשמר רק אחד
+    const added = await Promise.all(accepted.map((file) => new Promise<UploadedFile | null>((resolve) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve({ name: file.name, size: file.size, type: file.type, dataUrl: reader.result as string });
+      reader.onerror = () => {
+        newErrors.push(`${file.name}: הקובץ לא נקרא. אפשר לנסות שוב`);
+        resolve(null);
+      };
+      reader.readAsDataURL(file);
+    })));
 
-  setErrors(newErrors);
-}, [files, onFilesChange]);
+    setErrors(newErrors);
+    const ready = added.filter((file) => file !== null);
+    if (ready.length > 0) onFilesChange([...files, ...ready]);
+  }, [files, onFilesChange]);
 
   const handleDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -59,7 +60,8 @@ export default function FileUpload({ files, onFilesChange }: Props) {
   }, [processFiles]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.files) processFiles(e.target.files);
+    if (e.target.files) processFiles(Array.from(e.target.files));
+    e.target.value = ''; // מאפשר לבחור שוב את אותו קובץ
   };
 
   const removeFile = (index: number) => {
@@ -72,61 +74,46 @@ export default function FileUpload({ files, onFilesChange }: Props) {
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
   };
 
-  const getFileIcon = (type: string) => {
-    if (type.includes('pdf')) return '📄';
-    if (type.includes('image')) return '🖼️';
-    if (type.includes('word')) return '📝';
-    if (type.includes('excel') || type.includes('spreadsheet')) return '📊';
-    return '📎';
-  };
-
   return (
     <div className="space-y-4" dir="rtl">
-      <div
+      <label
         onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
         onDragLeave={() => setDragging(false)}
         onDrop={handleDrop}
-        className={`border-2 border-dashed rounded-xl p-8 text-center transition-colors cursor-pointer ${
-          dragging ? 'border-emerald-500 bg-emerald-50' : 'border-gray-300 hover:border-emerald-400 hover:bg-gray-50'
-        }`}
-        onClick={() => document.getElementById('file-input')?.click()}
+        className={`drop ${dragging ? 'is-on' : ''}`}
       >
-        <div className="text-4xl mb-2">📁</div>
-        <p className="text-gray-600 font-medium">גרור קבצים לכאן או לחץ לבחירה</p>
-        <p className="text-sm text-gray-400 mt-1">PDF, JPG, PNG, DOCX, XLSX — עד 10MB לקובץ</p>
+        <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+        </svg>
+        <span>גרור קבצים לכאן או לחץ לבחירה</span>
+        <span className="small">PDF, JPG, PNG, DOCX, XLSX — עד 10MB לקובץ</span>
         <input
-          id="file-input"
           type="file"
           multiple
           accept={Object.values(ACCEPTED_TYPES).flat().join(',')}
           onChange={handleChange}
-          className="hidden"
+          className="sr-only"
         />
-      </div>
+      </label>
 
       {errors.length > 0 && (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-3">
+        <div role="alert">
           {errors.map((err, i) => (
-            <p key={i} className="text-sm text-red-600">⚠️ {err}</p>
+            <p key={i} className="err">{err}</p>
           ))}
         </div>
       )}
 
       {files.length > 0 && (
-        <div className="space-y-2">
-          <p className="text-sm font-medium text-gray-700">קבצים שנבחרו ({files.length})</p>
+        <div className="space-y-2.5">
+          <p className="field-label">קבצים שנבחרו ({files.length})</p>
           {files.map((file, index) => (
-            <div key={index} className="flex items-center gap-3 p-3 bg-gray-50 border border-gray-200 rounded-lg">
-              <span className="text-xl">{getFileIcon(file.type)}</span>
+            <div key={index} className="card flex items-center gap-3 !py-2 !pl-2">
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-gray-800 truncate">{file.name}</p>
-                <p className="text-xs text-gray-500">{formatSize(file.size)}</p>
+                <p className="truncate" dir="auto">{file.name}</p>
+                <p className="small" dir="ltr" style={{ textAlign: 'right' }}>{formatSize(file.size)}</p>
               </div>
-              <button
-                type="button"
-                onClick={() => removeFile(index)}
-                className="text-red-400 hover:text-red-600 transition-colors text-xl leading-none"
-              >
+              <button type="button" onClick={() => removeFile(index)} aria-label={`הסרת ${file.name}`} className="remove">
                 ×
               </button>
             </div>

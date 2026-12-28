@@ -10,13 +10,13 @@ function SummarySection({ title, items }: { title: string; items: [string, strin
   const validItems = items.filter(([, v]) => v && v !== '' && v !== '[]');
   if (validItems.length === 0) return null;
   return (
-    <div className="mb-4">
-      <h3 className="font-semibold text-emerald-700 mb-2 text-sm">{title}</h3>
-      <div className="bg-gray-50 rounded-lg p-3 space-y-1">
+    <div>
+      <h3 className="sum-title">{title}</h3>
+      <div className="card space-y-1.5">
         {validItems.map(([label, value]) => (
-          <div key={label} className="flex gap-2 text-sm">
-            <span className="text-gray-500 min-w-fit">{label}:</span>
-            <span className="text-gray-800">{Array.isArray(value) ? (value as string[]).join(', ') : value}</span>
+          <div key={label} className="flex gap-2 text-[1.0625rem]">
+            <span className="text-[color:var(--muted)] shrink-0">{label}:</span>
+            <span className="min-w-0 break-words">{Array.isArray(value) ? (value as string[]).join(', ') : value}</span>
           </div>
         ))}
       </div>
@@ -42,15 +42,10 @@ export default function Step8Summary({ data, onChange }: Props) {
   const bmi = calcBMI();
 
   return (
-    <div className="space-y-4" dir="rtl">
-      <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 mb-4">
-        <h2 className="text-lg font-bold text-emerald-800 mb-1">
-          {p.firstName && p.lastName ? `סיכום שאלון — ${p.firstName} ${p.lastName}` : 'סיכום שאלון'}
-        </h2>
-        {bmi && (
-          <p className="text-sm text-emerald-700">BMI מחושב: <strong>{bmi}</strong></p>
-        )}
-      </div>
+    <div className="space-y-6" dir="rtl">
+      {bmi && (
+        <p className="text-[color:var(--text-2)]">BMI מחושב: <strong>{bmi}</strong></p>
+      )}
 
       <SummarySection title="פרטים אישיים" items={[
         ['שם', `${p.firstName || ''} ${p.lastName || ''}`.trim()],
@@ -82,7 +77,7 @@ export default function Step8Summary({ data, onChange }: Props) {
       ]} />
 
       <SummarySection title="אוכל והעדפות" items={[
-        ['סגנון תזונה', fp.dietaryStyle || ''],
+        ['סגנון תזונה', ((fp as unknown as { dietaryStyles?: string[] }).dietaryStyles || []).join(', ')],
         ['ארוחות ביום', fp.mealsPerDay || ''],
         ['שתיית מים', fp.waterIntake || ''],
         ['אלכוהול', fp.alcoholConsumption || ''],
@@ -101,61 +96,59 @@ export default function Step8Summary({ data, onChange }: Props) {
       ]} />
 
       {data.uploadedFiles.length > 0 && (
-        <div className="mb-4">
-          <h3 className="font-semibold text-emerald-700 mb-2 text-sm">קבצים מצורפים ({data.uploadedFiles.length})</h3>
-          <div className="bg-gray-50 rounded-lg p-3 space-y-1">
+        <div>
+          <h3 className="sum-title">קבצים מצורפים ({data.uploadedFiles.length})</h3>
+          <div className="card space-y-1.5">
             {data.uploadedFiles.map((f, i) => (
-              <div key={i} className="text-sm text-gray-700">📎 {f.name}</div>
+              <div key={i} className="truncate text-[1.0625rem]" dir="auto">{f.name}</div>
             ))}
           </div>
         </div>
       )}
 
       <div>
-        <label className="block text-xs text-gray-500 tracking-wide mb-1.5">הערות נוספות</label>
+        <label className="field-label">הערות נוספות</label>
         <textarea
           value={data.additionalNotes}
           onChange={(e) => onChange('additionalNotes' as keyof IntakeFormData, '', e.target.value)}
-          className="w-full border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 focus:outline-none focus:border-gray-900 transition-colors placeholder:text-gray-300 resize-none"
+          className="field-input"
           rows={3}
           placeholder="כל דבר נוסף שחשוב לך לשתף..."
         />
       </div>
 
-      <fieldset className="border border-gray-200 p-4">
-        <legend className="px-2 text-sm font-medium text-gray-900">שיתוף ברשתות החברתיות</legend>
-        <p className="text-sm text-gray-700 mb-3">
+      <fieldset>
+        <legend className="sub-title mb-2">שיתוף ברשתות החברתיות</legend>
+        <p className="text-[color:var(--text-2)] mb-4">
           האם אפשר לשתף ברשתות החברתיות שלי הודעות ששלחת לי ותוצאות מהליווי שלך?
         </p>
-        <div className="space-y-2">
+        <div className="grid grid-cols-2 gap-2.5">
           {MARKETING_CONSENT_OPTIONS.map((option) => (
-            <label key={option} className="flex items-start gap-3 cursor-pointer text-sm text-gray-700">
+            <label key={option} className={`opt ${data.marketingConsent === option ? 'is-on' : ''}`}>
               <input
                 type="radio"
                 name="marketingConsent"
                 value={option}
                 checked={data.marketingConsent === option}
                 onChange={() => onChange('marketingConsent', '', option)}
-                className="mt-0.5"
               />
               <span>{option}</span>
             </label>
           ))}
         </div>
-        <p className="text-xs text-gray-500 mt-3 leading-relaxed">
+        <p className="small mt-3">
           התשובה שלך לא תשפיע על הליווי. אפשר לשנות את התשובה בכל עת.
         </p>
       </fieldset>
 
       <div>
-        <label className={`flex items-start gap-3 p-4 border-2 cursor-pointer transition-colors ${data.consentGiven ? 'border-gray-900 bg-gray-50' : 'border-gray-300'}`}>
+        <label className="check">
           <input
             type="checkbox"
             checked={data.consentGiven}
             onChange={(e) => onChange('consentGiven' as keyof IntakeFormData, '', e.target.checked as unknown as string)}
-            className="mt-0.5 rounded"
           />
-          <span className="text-sm text-gray-700">
+          <span>
             אני מאשר/ת שהמידע שמסרתי נכון ומלא. אני מסכים/ה לשימוש בפרטים אלו לצורך קביעת תוכנית תזונה אישית. המידע יישמר בסודיות מלאה ולא יועבר לגורמים שלישיים.
           </span>
         </label>

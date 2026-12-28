@@ -12,11 +12,11 @@ export default function Step7HomeSupport({ data, onChange }: Props) {
   return (
     <div className="space-y-6" dir="rtl">
       <div>
-        <label className="block text-xs text-gray-500 tracking-wide mb-1.5">מי גר איתך בבית?</label>
+        <label className="field-label">מי גר איתך בבית?</label>
         <select
           value={d.householdMembers || ''}
           onChange={(e) => onChange('homeSupport', 'householdMembers', e.target.value)}
-          className="w-full border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 focus:outline-none focus:border-gray-900 transition-colors"
+          className="field-input"
         >
           <option value="">בחר...</option>
           <option value="גר לבד">גר לבד</option>
@@ -30,26 +30,25 @@ export default function Step7HomeSupport({ data, onChange }: Props) {
       </div>
 
       <div>
-        <label className="block text-xs text-gray-500 tracking-wide mb-2">האם בני הבית תומכים בתהליך שלך?</label>
-        <div className="space-y-2">
+        <label className="field-label">האם בני הבית תומכים בתהליך שלך?</label>
+        <div className="space-y-2.5">
           {[
             { value: 'תמיכה מלאה', desc: 'כולם מעודדים ותומכים' },
             { value: 'תמיכה חלקית', desc: 'חלקם תומכים' },
             { value: 'אדישות', desc: 'לא מתנגדים אבל לא מסייעים' },
             { value: 'קושי', desc: 'יש קצת התנגדות / אי הבנה' },
           ].map(({ value, desc }) => (
-            <label key={value} className={`flex items-center gap-3 p-3 border cursor-pointer transition-colors ${d.familySupport === value ? 'border-gray-900 bg-gray-50' : 'border-gray-200 hover:border-gray-400'}`}>
+            <label key={value} className={`opt ${d.familySupport === value ? 'is-on' : ''}`}>
               <input
                 type="radio"
                 name="familySupport"
                 value={value}
                 checked={d.familySupport === value}
                 onChange={(e) => onChange('homeSupport', 'familySupport', e.target.value)}
-                className=""
               />
               <div>
-                <span className="text-sm font-medium">{value}</span>
-                <span className="text-xs text-gray-500 mr-2">— {desc}</span>
+                <span>{value}</span>
+                <span className="desc">{desc}</span>
               </div>
             </label>
           ))}
@@ -57,10 +56,10 @@ export default function Step7HomeSupport({ data, onChange }: Props) {
       </div>
 
       <div>
-        <label className="block text-xs text-gray-500 tracking-wide mb-1.5">האם אתה/את מבשל/ת גם לבני הבית?</label>
+        <label className="field-label">האם אתה/את מבשל/ת גם לבני הבית?</label>
         <div className="flex flex-wrap gap-3">
           {['כן, תמיד', 'לרוב', 'לפעמים', 'לא'].map((opt) => (
-            <label key={opt} className={`flex items-center gap-2 px-4 py-2 border cursor-pointer transition-colors text-sm ${d.cookingForFamily === opt ? 'border-gray-900 bg-gray-50' : 'border-gray-200 hover:border-gray-400'}`}>
+            <label key={opt} className={`opt ${d.cookingForFamily === opt ? 'is-on' : ''}`}>
               <input
                 type="radio"
                 name="cookingForFamily"
@@ -75,33 +74,33 @@ export default function Step7HomeSupport({ data, onChange }: Props) {
       </div>
 
       <div>
-        <label className="block text-xs text-gray-500 tracking-wide mb-1.5">האם לבני הבית יש צרכים תזונתיים מיוחדים?</label>
+        <label className="field-label">האם לבני הבית יש צרכים תזונתיים מיוחדים?</label>
         <textarea
           value={d.familyDietaryNeeds || ''}
           onChange={(e) => onChange('homeSupport', 'familyDietaryNeeds', e.target.value)}
-          className="w-full border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 focus:outline-none focus:border-gray-900 transition-colors placeholder:text-gray-300 resize-none"
+          className="field-input"
           rows={2}
           placeholder="ילד עם אלרגיה, בן זוג שמעדיף בשר..."
         />
       </div>
 
       <div>
-        <label className="block text-xs text-gray-500 tracking-wide mb-1.5">מה האתגרים העיקריים שלך בבית?</label>
+        <label className="field-label">מה האתגרים העיקריים שלך בבית?</label>
         <textarea
           value={d.challengesAtHome || ''}
           onChange={(e) => onChange('homeSupport', 'challengesAtHome', e.target.value)}
-          className="w-full border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 focus:outline-none focus:border-gray-900 transition-colors placeholder:text-gray-300 resize-none"
+          className="field-input"
           rows={3}
           placeholder="חטיפים בבית, ילדים שרוצים אוכל לא בריא, לחץ ממשפחה..."
         />
       </div>
 
       <div>
-        <label className="block text-xs text-gray-500 tracking-wide mb-1.5">במה תרצה שנעזור לך יותר?</label>
+        <label className="field-label">במה תרצה שנעזור לך יותר?</label>
         <textarea
           value={d.supportNeeded || ''}
           onChange={(e) => onChange('homeSupport', 'supportNeeded', e.target.value)}
-          className="w-full border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 focus:outline-none focus:border-gray-900 transition-colors placeholder:text-gray-300 resize-none"
+          className="field-input"
           rows={3}
           placeholder="תמיכה רגשית, מתכונים משפחתיים, הדרכה לבני הבית..."
         />

@@ -18,10 +18,10 @@ const DIETARY_STYLES = [
   'אחר',
 ];
 
-const inputClass = "w-full border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 focus:outline-none focus:border-gray-900 transition-colors";
-const selectClass = "w-full border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 focus:outline-none focus:border-gray-900 transition-colors";
-const labelClass = "block text-xs text-gray-500 tracking-wide mb-1.5";
-const textareaClass = "w-full border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 focus:outline-none focus:border-gray-900 transition-colors placeholder:text-gray-300 resize-none";
+const inputClass = "field-input";
+const selectClass = "field-input";
+const labelClass = "field-label";
+const textareaClass = "field-input";
 
 export default function Step5FoodPreferences({ data, onChange }: Props) {
   const d = data.foodPreferences;
@@ -37,15 +37,14 @@ export default function Step5FoodPreferences({ data, onChange }: Props) {
   return (
     <div className="space-y-6" dir="rtl">
       <div>
-        <label className="block text-xs text-gray-500 tracking-wide mb-2">סגנון תזונה / העדפות (ניתן לבחור יותר מאחד)</label>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+        <label className="field-label">סגנון תזונה / העדפות (ניתן לבחור יותר מאחד)</label>
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5">
           {DIETARY_STYLES.map((style) => (
-            <label key={style} className={`flex items-center gap-2 p-2 border cursor-pointer transition-colors text-sm ${selectedStyles.includes(style) ? 'border-gray-900 bg-gray-50' : 'border-gray-200 hover:border-gray-400'}`}>
+            <label key={style} className={`opt ${selectedStyles.includes(style) ? 'is-on' : ''}`}>
               <input
                 type="checkbox"
                 checked={selectedStyles.includes(style)}
                 onChange={() => toggleStyle(style)}
-                className="rounded"
               />
               {style}
             </label>

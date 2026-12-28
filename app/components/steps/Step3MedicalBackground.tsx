@@ -20,39 +20,38 @@ export default function Step3MedicalBackground({ data, onChange }: Props) {
   return (
     <div className="space-y-6" dir="rtl">
       <div>
-        <label className="block text-xs text-gray-500 tracking-wide mb-2">מצבים רפואיים קיימים (סמן/י את כל הרלוונטיים)</label>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+        <label className="field-label">מצבים רפואיים קיימים (סמן/י את כל הרלוונטיים)</label>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
           {MEDICAL_CONDITIONS.map((condition) => (
-            <label key={condition} className={`flex items-center gap-2 p-3 border cursor-pointer transition-colors ${conditions.includes(condition) ? 'border-gray-900 bg-gray-50' : 'border-gray-200 hover:border-gray-400'}`}>
+            <label key={condition} className={`opt ${conditions.includes(condition) ? 'is-on' : ''}`}>
               <input
                 type="checkbox"
                 checked={conditions.includes(condition)}
                 onChange={() => toggleCondition(condition)}
-                className="rounded"
               />
-              <span className="text-sm">{condition}</span>
+              <span>{condition}</span>
             </label>
           ))}
         </div>
       </div>
 
       <div>
-        <label className="block text-xs text-gray-500 tracking-wide mb-1.5">מצבים רפואיים נוספים שלא מופיעים ברשימה</label>
+        <label className="field-label">מצבים רפואיים נוספים שלא מופיעים ברשימה</label>
         <input
           type="text"
           value={d.otherConditions || ''}
           onChange={(e) => onChange('medicalBackground', 'otherConditions', e.target.value)}
-          className="w-full border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 focus:outline-none focus:border-gray-900 transition-colors placeholder:text-gray-300"
+          className="field-input"
           placeholder="פרט/י..."
         />
       </div>
 
       <div>
-        <label className="block text-xs text-gray-500 tracking-wide mb-1.5">תרופות שאתה/את נוטל/ת כרגע</label>
+        <label className="field-label">תרופות שאתה/את נוטל/ת כרגע</label>
         <textarea
           value={d.medications || ''}
           onChange={(e) => onChange('medicalBackground', 'medications', e.target.value)}
-          className="w-full border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 focus:outline-none focus:border-gray-900 transition-colors placeholder:text-gray-300 resize-none"
+          className="field-input"
           rows={3}
           placeholder="שם התרופה, מינון, תדירות..."
         />
@@ -60,21 +59,21 @@ export default function Step3MedicalBackground({ data, onChange }: Props) {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs text-gray-500 tracking-wide mb-1.5">אלרגיות למזון</label>
+          <label className="field-label">אלרגיות למזון</label>
           <textarea
             value={d.allergies || ''}
             onChange={(e) => onChange('medicalBackground', 'allergies', e.target.value)}
-            className="w-full border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 focus:outline-none focus:border-gray-900 transition-colors placeholder:text-gray-300 resize-none"
+            className="field-input"
             rows={2}
             placeholder="למשל: בוטנים, חלב..."
           />
         </div>
         <div>
-          <label className="block text-xs text-gray-500 tracking-wide mb-1.5">אי-סבילות למזון</label>
+          <label className="field-label">אי-סבילות למזון</label>
           <textarea
             value={d.foodIntolerances || ''}
             onChange={(e) => onChange('medicalBackground', 'foodIntolerances', e.target.value)}
-            className="w-full border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 focus:outline-none focus:border-gray-900 transition-colors placeholder:text-gray-300 resize-none"
+            className="field-input"
             rows={2}
             placeholder="למשל: לקטוז, גלוטן..."
           />
@@ -82,11 +81,11 @@ export default function Step3MedicalBackground({ data, onChange }: Props) {
       </div>
 
       <div>
-        <label className="block text-xs text-gray-500 tracking-wide mb-1.5">בעיות עיכול</label>
+        <label className="field-label">בעיות עיכול</label>
         <textarea
           value={d.digestiveIssues || ''}
           onChange={(e) => onChange('medicalBackground', 'digestiveIssues', e.target.value)}
-          className="w-full border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 focus:outline-none focus:border-gray-900 transition-colors placeholder:text-gray-300 resize-none"
+          className="field-input"
           rows={2}
           placeholder="נפיחות, עצירות, שלשולים, רפלוקס..."
         />
@@ -94,20 +93,20 @@ export default function Step3MedicalBackground({ data, onChange }: Props) {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label className="block text-xs text-gray-500 tracking-wide mb-1.5">מתי בוצעה בדיקת דם אחרונה?</label>
+          <label className="field-label">מתי בוצעה בדיקת דם אחרונה?</label>
           <input
             type="date"
             value={d.lastBloodTest || ''}
             onChange={(e) => onChange('medicalBackground', 'lastBloodTest', e.target.value)}
-            className="w-full border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 focus:outline-none focus:border-gray-900 transition-colors placeholder:text-gray-300"
+            className="field-input"
           />
         </div>
         <div>
-          <label className="block text-xs text-gray-500 tracking-wide mb-1.5">האם יש הנחיות מהרופא בנוגע לדיאטה?</label>
+          <label className="field-label">האם יש הנחיות מהרופא בנוגע לדיאטה?</label>
           <textarea
             value={d.doctorGuidelines || ''}
             onChange={(e) => onChange('medicalBackground', 'doctorGuidelines', e.target.value)}
-            className="w-full border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 focus:outline-none focus:border-gray-900 transition-colors placeholder:text-gray-300 resize-none"
+            className="field-input"
             rows={2}
             placeholder="למשל: להימנע מחלב, דיאטה דלת במלח..."
           />

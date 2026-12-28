@@ -31,17 +31,16 @@ export default function Step2Goals({ data, onChange }: Props) {
   return (
     <div className="space-y-6" dir="rtl">
       <div>
-        <label className="block text-xs text-gray-500 tracking-wide mb-2">מה המטרה העיקרית שלך? * (ניתן לבחור יותר מאחת)</label>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+        <label className="field-label">מה המטרה העיקרית שלך? * (ניתן לבחור יותר מאחת)</label>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
           {PRIMARY_GOALS.map((goal) => (
-            <label key={goal} className={`flex items-center gap-2 p-3 border cursor-pointer transition-colors ${selectedGoals.includes(goal) ? 'border-gray-900 bg-gray-50' : 'border-gray-200 hover:border-gray-400'}`}>
+            <label key={goal} className={`opt ${selectedGoals.includes(goal) ? 'is-on' : ''}`}>
               <input
                 type="checkbox"
                 checked={selectedGoals.includes(goal)}
                 onChange={() => toggleGoal(goal)}
-                className="rounded"
               />
-              <span className="text-sm">{goal}</span>
+              <span>{goal}</span>
             </label>
           ))}
         </div>
@@ -49,32 +48,32 @@ export default function Step2Goals({ data, onChange }: Props) {
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
         <div>
-          <label className="block text-xs text-gray-500 tracking-wide mb-1.5">משקל נוכחי (ק"ג)</label>
+          <label className="field-label">משקל נוכחי (ק"ג)</label>
           <input
             type="number"
             value={d.currentWeight || ''}
             onChange={(e) => onChange('goals', 'currentWeight', e.target.value)}
-            className="w-full border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 focus:outline-none focus:border-gray-900 transition-colors placeholder:text-gray-300"
+            className="field-input"
             placeholder="70"
           />
         </div>
         <div>
-          <label className="block text-xs text-gray-500 tracking-wide mb-1.5">משקל יעד (ק"ג)</label>
+          <label className="field-label">משקל יעד (ק"ג)</label>
           <input
             type="number"
             value={d.targetWeight || ''}
             onChange={(e) => onChange('goals', 'targetWeight', e.target.value)}
-            className="w-full border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 focus:outline-none focus:border-gray-900 transition-colors placeholder:text-gray-300"
+            className="field-input"
             placeholder="65"
           />
         </div>
         <div>
-          <label className="block text-xs text-gray-500 tracking-wide mb-1.5">גובה (ס"מ)</label>
+          <label className="field-label">גובה (ס"מ)</label>
           <input
             type="number"
             value={d.height || ''}
             onChange={(e) => onChange('goals', 'height', e.target.value)}
-            className="w-full border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 focus:outline-none focus:border-gray-900 transition-colors placeholder:text-gray-300"
+            className="field-input"
             placeholder="170"
           />
         </div>

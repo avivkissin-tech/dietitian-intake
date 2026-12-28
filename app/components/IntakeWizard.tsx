@@ -1,5 +1,5 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { IntakeFormData } from '@/app/types/form';
 import ProgressBar from './ProgressBar';
 import Step1PersonalDetails from './steps/Step1PersonalDetails';
@@ -14,14 +14,14 @@ import FileUpload from './FileUpload';
 import { UploadedFile } from '@/app/types/form';
 
 const STEPS = [
-  { title: 'פרטים אישיים', icon: '01' },
-  { title: 'מטרות', icon: '02' },
-  { title: 'רקע רפואי', icon: '03' },
-  { title: 'פעילות גופנית', icon: '04' },
-  { title: 'אוכל והעדפות', icon: '05' },
-  { title: 'בישול', icon: '06' },
-  { title: 'תמיכה ביתית', icon: '07' },
-  { title: 'סיכום', icon: '08' },
+  { title: 'פרטים אישיים' },
+  { title: 'מטרות' },
+  { title: 'רקע רפואי' },
+  { title: 'פעילות גופנית' },
+  { title: 'אוכל והעדפות' },
+  { title: 'בישול' },
+  { title: 'תמיכה ביתית' },
+  { title: 'סיכום' },
 ];
 
 const INITIAL_DATA: IntakeFormData = {
@@ -44,6 +44,18 @@ export default function IntakeWizard() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState('');
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const firstRender = useRef(true);
+
+  // מעבר שלב: חוזרים לראש הדף והפוקוס עובר לכותרת, כמו בשאלון שבאתר
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    window.scrollTo({ top: 0, behavior: 'instant' });
+    headingRef.current?.focus({ preventScroll: true });
+  }, [step, submitted]);
 
   const handleChange = (section: keyof IntakeFormData, field: string, value: string | string[] | boolean) => {
     if (section === 'additionalNotes') {
@@ -92,21 +104,20 @@ export default function IntakeWizard() {
 
   if (submitted) {
     return (
-      <div className="text-center py-16" dir="rtl">
-        <div className="w-px h-12 bg-emerald-700 mx-auto mb-8" />
-        <h2 className="text-2xl font-light tracking-widest text-gray-900 mb-3">השאלון נשלח בהצלחה</h2>
-        <p className="text-gray-400 text-sm">
+      <div className="pt-4" dir="rtl">
+        <h1 ref={headingRef} tabIndex={-1} className="title">השאלון נשלח בהצלחה</h1>
+        <p className="lead">
           {data.personalDetails.firstName ? `תודה, ${data.personalDetails.firstName}.` : 'תודה.'}{' '}
           אביב יחזור אליך בקרוב.
         </p>
 
-        <div className="mt-12 border border-gray-200 p-6 text-right">
-          <h3 className="text-lg font-medium text-gray-900 mb-3">סרטון פתיחה</h3>
-          <p className="text-sm text-gray-700 leading-relaxed">
+        <div className="card">
+          <h2 className="sub-title mb-3">סרטון פתיחה</h2>
+          <p className="text-[color:var(--text-2)]">
             לפני שמתחילים, מצלמים סרטון קצר בטלפון. זו ההתחייבות האישית שלך כלפי עצמך וכלפי העולם. הסרטון נשמר אצלך ואפשר לחזור אליו בכל עת.
           </p>
-          <p className="text-sm font-medium text-gray-900 mt-5 mb-2">על מה לספר:</p>
-          <ol className="list-decimal pr-5 space-y-1.5 text-sm text-gray-700">
+          <p className="font-bold mt-6 mb-2">על מה לספר:</p>
+          <ol className="list-decimal pr-6 space-y-2 text-[color:var(--text-2)] marker:text-[color:var(--wood)] marker:font-bold">
             <li>מה המצב הנוכחי שלי</li>
             <li>למה אני מתחיל/ה בליווי</li>
             <li>מה הציפיות שלי מעצמי ומהתהליך</li>
@@ -119,73 +130,55 @@ export default function IntakeWizard() {
   }
 
   const isLastStep = step === STEPS.length - 1;
-  const isFileStep = step === 6; // after home support, show file upload before summary
 
   return (
     <div dir="rtl">
-      <ProgressBar currentStep={step} totalSteps={STEPS.length} steps={STEPS} />
-
-      <div className="min-h-[400px]">
-        <div className="mb-8">
-          <span className="text-xs text-gray-400 tracking-widest">{STEPS[step].icon}</span>
-          <h2 className="text-xl font-light tracking-wide text-gray-900 mt-1">{STEPS[step].title}</h2>
-          <div className="w-8 h-px bg-emerald-700 mt-3" />
-        </div>
-
-        {step === 0 && <Step1PersonalDetails data={data} onChange={handleChange} />}
-        {step === 1 && <Step2Goals data={data} onChange={handleChange} />}
-        {step === 2 && <Step3MedicalBackground data={data} onChange={handleChange} />}
-        {step === 3 && <Step4PhysicalActivity data={data} onChange={handleChange} />}
-        {step === 4 && <Step5FoodPreferences data={data} onChange={handleChange} />}
-        {step === 5 && <Step6CookingOrganization data={data} onChange={handleChange} />}
-        {step === 6 && (
-          <div className="space-y-8">
-            <Step7HomeSupport data={data} onChange={handleChange} />
-            <div>
-              <h3 className="text-base font-light tracking-wide text-gray-900 mb-4 border-t border-gray-100 pt-8">
-                העלאת מסמכים
-                <span className="text-xs text-gray-400 mr-2">(בדיקות דם, מסמכים רפואיים)</span>
-              </h3>
-              <FileUpload files={data.uploadedFiles} onFilesChange={handleFilesChange} />
-            </div>
-          </div>
-        )}
-        {step === 7 && <Step8Summary data={data} onChange={handleChange} />}
-      </div>
-
-      {submitError && (
-        <div className="mt-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
-          {submitError}
-        </div>
+      {step === 0 && (
+        <header>
+          <h1 className="title">שאלון קליטה</h1>
+          <p className="lead">אנא מלא/י את הפרטים הבאים לפני הפגישה הראשונה</p>
+        </header>
       )}
 
-      <div className="flex justify-between items-center mt-10 pt-6 border-t border-gray-100">
-        <button
-          onClick={() => setStep((s) => s - 1)}
-          disabled={step === 0}
-          className="text-sm text-gray-400 tracking-wide hover:text-gray-700 disabled:opacity-20 disabled:cursor-not-allowed transition-colors"
-        >
-הקודם →
-        </button>
+      <ProgressBar currentStep={step} totalSteps={STEPS.length} />
 
-        <div className="flex gap-4">
-          {isLastStep ? (
-            <button
-              onClick={handleSubmit}
-              disabled={submitting || !data.consentGiven}
-              className="px-8 py-2.5 bg-gray-900 text-white text-sm tracking-widest hover:bg-gray-700 disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
-            >
-              {submitting ? 'שולח...' : 'שליחה'}
-            </button>
-          ) : (
-            <button
-              onClick={() => setStep((s) => s + 1)}
-              className="px-8 py-2.5 bg-gray-900 text-white text-sm tracking-widest hover:bg-gray-700 transition-colors"
-            >
-              המשך
-            </button>
-          )}
+      <h2 ref={headingRef} tabIndex={-1} className="step-title">{STEPS[step].title}</h2>
+
+      {step === 0 && <Step1PersonalDetails data={data} onChange={handleChange} />}
+      {step === 1 && <Step2Goals data={data} onChange={handleChange} />}
+      {step === 2 && <Step3MedicalBackground data={data} onChange={handleChange} />}
+      {step === 3 && <Step4PhysicalActivity data={data} onChange={handleChange} />}
+      {step === 4 && <Step5FoodPreferences data={data} onChange={handleChange} />}
+      {step === 5 && <Step6CookingOrganization data={data} onChange={handleChange} />}
+      {step === 6 && (
+        <div className="space-y-10">
+          <Step7HomeSupport data={data} onChange={handleChange} />
+          <div>
+            <h3 className="sub-title">העלאת מסמכים</h3>
+            <p className="small mb-4">(בדיקות דם, מסמכים רפואיים)</p>
+            <FileUpload files={data.uploadedFiles} onFilesChange={handleFilesChange} />
+          </div>
         </div>
+      )}
+      {step === 7 && <Step8Summary data={data} onChange={handleChange} />}
+
+      {submitError && <p role="alert" className="err mt-6">{submitError}</p>}
+
+      <div className="flex gap-3 mt-8">
+        {step > 0 && (
+          <button type="button" onClick={() => setStep((s) => s - 1)} disabled={submitting} className="btn-ghost">
+            הקודם
+          </button>
+        )}
+        {isLastStep ? (
+          <button type="button" onClick={handleSubmit} disabled={submitting || !data.consentGiven} className="btn-primary">
+            {submitting ? 'שולח...' : 'שליחה'}
+          </button>
+        ) : (
+          <button type="button" onClick={() => setStep((s) => s + 1)} className="btn-primary">
+            המשך
+          </button>
+        )}
       </div>
     </div>
   );

@@ -6,9 +6,9 @@ interface Props {
   onChange: (section: keyof IntakeFormData, field: string, value: string | string[]) => void;
 }
 
-const selectClass = "w-full border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 focus:outline-none focus:border-gray-900 transition-colors";
-const labelClass = "block text-xs text-gray-500 tracking-wide mb-1.5";
-const textareaClass = "w-full border border-gray-200 bg-white px-4 py-3 text-sm text-gray-900 focus:outline-none focus:border-gray-900 transition-colors placeholder:text-gray-300 resize-none";
+const selectClass = "field-input";
+const labelClass = "field-label";
+const textareaClass = "field-input";
 
 export default function Step6CookingOrganization({ data, onChange }: Props) {
   const d = data.cookingOrganization;
@@ -58,14 +58,14 @@ export default function Step6CookingOrganization({ data, onChange }: Props) {
 
       <div>
         <label className={labelClass}>האם יש לך שעה וחצי פנויה לבשל פעם אחת בשבוע (בישול מרוכז)?</label>
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           {[
             { value: 'כן, בקלות', desc: 'יש לי זמן פנוי לבישול מרוכז' },
             { value: 'כן, אבל צריך לתכנן', desc: 'אפשרי אם נקבע מראש' },
             { value: 'בקושי', desc: 'לוח הזמנים שלי עמוס' },
             { value: 'לא', desc: 'אין לי זמן לבישול ארוך' },
           ].map(({ value, desc }) => (
-            <label key={value} className={`flex items-center gap-3 p-3 border cursor-pointer transition-colors ${d.mealPrepTime === value ? 'border-gray-900 bg-gray-50' : 'border-gray-200 hover:border-gray-400'}`}>
+            <label key={value} className={`opt ${d.mealPrepTime === value ? 'is-on' : ''}`}>
               <input
                 type="radio"
                 name="mealPrepTime"
@@ -74,8 +74,8 @@ export default function Step6CookingOrganization({ data, onChange }: Props) {
                 onChange={(e) => onChange('cookingOrganization', 'mealPrepTime', e.target.value)}
               />
               <div>
-                <span className="text-sm font-medium text-gray-900">{value}</span>
-                <span className="text-xs text-gray-400 mr-2">— {desc}</span>
+                <span>{value}</span>
+                <span className="desc">{desc}</span>
               </div>
             </label>
           ))}
@@ -83,25 +83,23 @@ export default function Step6CookingOrganization({ data, onChange }: Props) {
       </div>
 
       <div>
-        <label className="block text-xs text-gray-500 tracking-wide mb-2">ציוד מטבח זמין</label>
-        <div className="grid grid-cols-2 md:grid-cols-3 gap-2">
+        <label className="field-label">ציוד מטבח זמין</label>
+        <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5">
           {KITCHEN_EQUIPMENT.map((item) => (
-            <label key={item} className={`flex items-center gap-2 p-2 border cursor-pointer transition-colors text-sm ${equipment.includes(item) ? 'border-gray-900 bg-gray-50' : 'border-gray-200 hover:border-gray-400'}`}>
+            <label key={item} className={`opt ${equipment.includes(item) ? 'is-on' : ''}`}>
               <input
                 type="checkbox"
                 checked={equipment.includes(item)}
                 onChange={() => toggleEquipment(item)}
-                className="rounded"
               />
               {item}
             </label>
           ))}
-          <label className={`flex items-center gap-2 p-2 border cursor-pointer transition-colors text-sm ${hasOther ? 'border-gray-900 bg-gray-50' : 'border-gray-200 hover:border-gray-400'}`}>
+          <label className={`opt ${hasOther ? 'is-on' : ''}`}>
             <input
               type="checkbox"
               checked={hasOther}
               onChange={() => toggleEquipment('אחר')}
-              className="rounded"
             />
             אחר
           </label>

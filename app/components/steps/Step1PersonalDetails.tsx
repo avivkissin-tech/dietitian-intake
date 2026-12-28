@@ -6,8 +6,8 @@ interface Props {
   onChange: (section: keyof IntakeFormData, field: string, value: string) => void;
 }
 
-const inputClass = "w-full border border-gray-200 bg-white px-4 py-3 text-gray-900 text-sm focus:outline-none focus:border-gray-900 transition-colors placeholder:text-gray-300";
-const labelClass = "block text-xs text-gray-500 tracking-wide mb-1.5";
+const inputClass = "field-input";
+const labelClass = "field-label";
 
 export default function Step1PersonalDetails({ data, onChange }: Props) {
   const d = data.personalDetails;
