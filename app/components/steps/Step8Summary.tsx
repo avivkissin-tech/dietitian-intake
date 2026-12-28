@@ -1,5 +1,5 @@
 'use client';
-import { IntakeFormData } from '@/app/types/form';
+import { IntakeFormData, MARKETING_CONSENT_OPTIONS } from '@/app/types/form';
 
 interface Props {
   data: IntakeFormData;
@@ -121,6 +121,31 @@ export default function Step8Summary({ data, onChange }: Props) {
           placeholder="כל דבר נוסף שחשוב לך לשתף..."
         />
       </div>
+
+      <fieldset className="border border-gray-200 p-4">
+        <legend className="px-2 text-sm font-medium text-gray-900">שיתוף ברשתות החברתיות</legend>
+        <p className="text-sm text-gray-700 mb-3">
+          האם אפשר לשתף ברשתות החברתיות שלי הודעות ששלחת לי ותוצאות מהליווי שלך?
+        </p>
+        <div className="space-y-2">
+          {MARKETING_CONSENT_OPTIONS.map((option) => (
+            <label key={option} className="flex items-start gap-3 cursor-pointer text-sm text-gray-700">
+              <input
+                type="radio"
+                name="marketingConsent"
+                value={option}
+                checked={data.marketingConsent === option}
+                onChange={() => onChange('marketingConsent', '', option)}
+                className="mt-0.5"
+              />
+              <span>{option}</span>
+            </label>
+          ))}
+        </div>
+        <p className="text-xs text-gray-500 mt-3 leading-relaxed">
+          התשובה שלך לא תשפיע על הליווי. אפשר לשנות את התשובה בכל עת.
+        </p>
+      </fieldset>
 
       <div>
         <label className={`flex items-start gap-3 p-4 border-2 cursor-pointer transition-colors ${data.consentGiven ? 'border-gray-900 bg-gray-50' : 'border-gray-300'}`}>

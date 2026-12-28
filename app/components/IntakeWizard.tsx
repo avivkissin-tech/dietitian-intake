@@ -35,6 +35,7 @@ const INITIAL_DATA: IntakeFormData = {
   uploadedFiles: [],
   additionalNotes: '',
   consentGiven: false,
+  marketingConsent: '',
 };
 
 export default function IntakeWizard() {
@@ -49,6 +50,8 @@ export default function IntakeWizard() {
       setData((prev) => ({ ...prev, additionalNotes: value as string }));
     } else if (section === 'consentGiven') {
       setData((prev) => ({ ...prev, consentGiven: value as boolean }));
+    } else if (section === 'marketingConsent') {
+      setData((prev) => ({ ...prev, marketingConsent: value as string }));
     } else {
       setData((prev) => ({
         ...prev,
@@ -96,6 +99,21 @@ export default function IntakeWizard() {
           {data.personalDetails.firstName ? `תודה, ${data.personalDetails.firstName}.` : 'תודה.'}{' '}
           אביב יחזור אליך בקרוב.
         </p>
+
+        <div className="mt-12 border border-gray-200 p-6 text-right">
+          <h3 className="text-lg font-medium text-gray-900 mb-3">סרטון פתיחה</h3>
+          <p className="text-sm text-gray-700 leading-relaxed">
+            לפני שמתחילים, מצלמים סרטון קצר בטלפון. זו ההתחייבות האישית שלך כלפי עצמך וכלפי העולם. הסרטון נשמר אצלך ואפשר לחזור אליו בכל עת.
+          </p>
+          <p className="text-sm font-medium text-gray-900 mt-5 mb-2">על מה לספר:</p>
+          <ol className="list-decimal pr-5 space-y-1.5 text-sm text-gray-700">
+            <li>מה המצב הנוכחי שלי</li>
+            <li>למה אני מתחיל/ה בליווי</li>
+            <li>מה הציפיות שלי מעצמי ומהתהליך</li>
+            <li>לאיזו תוצאה אני רוצה להגיע</li>
+            <li>בסוף, שולחים את הסרטון גם אליי (רשות), כדי שגם אני אהיה שותף להתחייבות שלך מול עצמך</li>
+          </ol>
+        </div>
       </div>
     );
   }

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { Resend } from 'resend';
 import * as XLSX from 'xlsx';
-import { IntakeFormData } from '@/app/types/form';
+import { IntakeFormData, MARKETING_CONSENT_EMPTY } from '@/app/types/form';
 
 function buildEmailHTML(data: IntakeFormData): string {
   const p = data.personalDetails;
@@ -110,6 +110,8 @@ function buildEmailHTML(data: IntakeFormData): string {
     row('תמיכה נדרשת', hs.supportNeeded),
   ].join(''))}
 
+  ${section('שיתוף ברשתות החברתיות', row('אישור לשיווק', data.marketingConsent || MARKETING_CONSENT_EMPTY))}
+
   ${data.additionalNotes ? `
   <h2 style="color:#065f46;border-bottom:2px solid #d1fae5;padding-bottom:8px;margin-top:24px">הערות נוספות</h2>
   <p style="background:#f9fafb;padding:12px;border-radius:8px">${data.additionalNotes}</p>` : ''}
@@ -191,6 +193,7 @@ function buildExcelBuffer(data: IntakeFormData): Buffer {
     ['תמיכה ביתית', 'אתגרים בבית', hs.challengesAtHome || ''],
     ['תמיכה ביתית', 'תמיכה נדרשת', hs.supportNeeded || ''],
     ['כללי', 'הערות נוספות', data.additionalNotes || ''],
+    ['כללי', 'אישור לשיווק', data.marketingConsent || MARKETING_CONSENT_EMPTY],
     ['כללי', 'קבצים מצורפים', data.uploadedFiles.map(f => f.name).join(', ')],
     ['כללי', 'תאריך הגשה', new Date().toLocaleString('he-IL')],
   ];

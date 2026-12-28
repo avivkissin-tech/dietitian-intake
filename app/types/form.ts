@@ -87,7 +87,15 @@ export interface IntakeFormData {
   uploadedFiles: UploadedFile[];
   additionalNotes: string;
   consentGiven: boolean;
+  marketingConsent: string;
 }
+
+export const MARKETING_CONSENT_OPTIONS = [
+  'כן',
+  'לא',
+];
+
+export const MARKETING_CONSENT_EMPTY = 'לא ענה/תה, אין אישור לשיתוף';
 
 export const MEDICAL_CONDITIONS = [
   'סוכרת סוג 1',

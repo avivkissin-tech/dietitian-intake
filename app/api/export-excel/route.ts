@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import * as XLSX from 'xlsx';
-import { IntakeFormData } from '@/app/types/form';
+import { IntakeFormData, MARKETING_CONSENT_EMPTY } from '@/app/types/form';
 
 export async function POST(req: NextRequest) {
   try {
@@ -80,6 +80,7 @@ export async function POST(req: NextRequest) {
       ['תמיכה ביתית', 'תמיכה נדרשת', hs.supportNeeded || ''],
       [],
       ['כללי', 'הערות נוספות', data.additionalNotes || ''],
+      ['כללי', 'אישור לשיווק', data.marketingConsent || MARKETING_CONSENT_EMPTY],
       ['כללי', 'קבצים מצורפים', data.uploadedFiles.map(f => f.name).join(', ')],
     ];
 

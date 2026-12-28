@@ -22,7 +22,7 @@ export default function Home() {
 
         {/* Footer */}
         <p className="text-center text-xs text-gray-300 mt-8 tracking-wide">
-          המידע נשמר בסודיות מלאה ומשמש לצורך בניית תוכנית תזונה אישית בלבד
+          המידע נשמר בסודיות מלאה ומשמש לבניית תוכנית תזונה אישית. שיתוף ברשתות החברתיות נעשה רק באישור שלך
         </p>
       </div>
     </main>
